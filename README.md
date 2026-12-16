@@ -62,6 +62,21 @@ public agent traces, model switches are too rare for cross-model headroom to be 
 full cache accounting needs, so the cost figures are bounds (entries 0015, 0018, 0022, 0024). The hypothesis table at
 the top of `ledger/ledger.md` carries every verdict with its rule.
 
+No entry after 0044 moves a verdict cell, and the runs entered since 0057 are descriptive. E8 ran on the MLPerf
+Agentic Inference text (entry 0068). On the 35 long handoffs, a repair run recomputed the oracle-ranked top 5, 10 and
+20 % of matched tokens beside a random selection at each budget (entry 0069). A task-quality cell read
+structured-field recall of signature lines under fresh, reused, random and repaired caches on the long and short cells
+(entry 0070). The truncation level L32 with both models under their native RoPE reads "unattributed" (entry 0071).
+
+One run of the Finance Agent Benchmark v2 harness has two descriptive entries. Entry 0078 (registered by 0075) counts,
+from the logs alone, the document tokens a logged helper sub-call carries that an earlier sub-call of the same
+trajectory already carried. That count is a reuse opportunity: an upper bound on what a cache keyed on the retrieved
+document's sha256 could reuse, not a realized saving (a cache keyed on content could reuse more), with no carryover,
+key or KL statistic read. Entry 0079 (registered by 0076, its window amended by 0077) reads the next-token sensitivity
+of Qwen3-1.7B, a reader that is not the serving model, to taking a sub-call's matched document states from an earlier
+sub-call, teacher-forced on the serving model's logged responses. No financial task outcome was measured. The figures
+are in the entries, each with the label its registration requires.
+
 **What it does not say.** The results motivate testing practical reuse within a model. They do not validate a routing
 policy, do not price a recompute, and do not rule out cross-model reuse with other maps or calibration data. The scope
 boundary registered at the start still holds:
@@ -87,7 +102,7 @@ scope ok
 ledger ok (blocks unchanged vs HEAD)
 ```
 
-`pytest` runs 598 offline tests on synthetic fixtures. On a Windows checkout the tests that execute the repository's
+`pytest` runs the offline suite on synthetic fixtures. On a Windows checkout the tests that execute the repository's
 shell scripts fail on CRLF line endings; the Linux CI run is the gate. Now fetch the E9-long run record from its
 public dataset and compare its hash with the line the ledger pinned before the figures were written:
 
@@ -103,7 +118,7 @@ grep -n "084d9480af74" ledger/ledger.md | cut -c1-60
 
 ```
 084d9480af74
-3034:084d9480af74, `summary.json` 64e64e9318d4.
+3038:084d9480af74, `summary.json` 64e64e9318d4.
 ```
 
 The bytes on the Hub are the bytes entry 0045 read. Every figure in the table above is recomputed from a record like
@@ -155,11 +170,13 @@ tools work; it does not prove a scientific claim. Mapped to files:
 
 ## Data
 
-Raw model outputs never enter git history. Each GPU run's tensors are backed up to a Hugging Face dataset after the
+Raw model outputs never enter git history. Unless its entry says otherwise,
+each GPU run's tensors are backed up to a Hugging Face dataset after the
 run is verified at home; the backup is transport, not evidence, and `tools/hf_verify_backup.py <repo_id> <local_root>`
 checks every file in both directions before it counts. The nine datasets below are public and need no token (the
 second family's long cell, `e9fl`, was made public on 2026-10-13; the repair run's after entry 0069). The backups
-that entries 0048, 0049, 0068, 0070 and 0071 describe are not public and are not listed.
+that entries 0048, 0049, 0068, 0070 and 0071 describe are not public and are not listed. The outputs of entry 0079's
+reading stay private and, as entry 0076 states for that sitting, are not backed up to the Hub.
 
 | dataset | what it holds | entries |
 |---|---|---|
@@ -186,8 +203,8 @@ and has not run in CI. It lists the declarations that state the paper's two theo
 
 ## Contributing
 
-- `main` is protected: every change arrives by pull request with the CI `test` check, merged as a merge commit, never
-  squashed or rebased.
+- `main` is protected: a change arrives by pull request with the CI `test` check, merged as a merge commit, never
+  squashed or rebased. The operator alone bypasses the protection for direct pushes.
 - `results/`, `data/` and `traces/` never enter a pull request. A co-author's GPU run enters the ledger by the
   admission procedure in `docs/2026-10-03-co-author-run-admission.md`: upload by the runner, refutation by the operator.
 - A ledger entry is appended only by its append script under `docs/drafts/`, which reads every figure from the
@@ -199,11 +216,10 @@ and has not run in CI. It lists the declarations that state the paper's two theo
 | if you want to | read |
 |---|---|
 | trace a paper figure to its bytes | `docs/paper-to-record.md` |
-| read what the full paper changes from the camera-ready | `docs/paper/2026-10-08-mlsys-draft-plan-and-second-pair-section.md`, then `docs/drafts/tables/` |
 | understand why the program asked these questions | `docs/design/background.md`, `docs/design/gap-map.md`, `docs/design/2026-09-06-gap-map-revisited.md` |
 | find a runbook, seed, design or status note | `docs/README.md` |
 | work in the repo as an agent | `AGENTS.md`; `docs/agent/repo-architecture.md` for the module map |
-| see what went wrong before and how it was caught | the ledger's corrective entries (0021, 0045, 0058, 0059) and `docs/reviews/` |
+| see what went wrong before and how it was caught | the ledger's corrective entries (among them 0021, 0045, 0058, 0059, 0073 and 0074) and `docs/reviews/` |
 
 ## Citation
 
